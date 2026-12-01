@@ -22,6 +22,10 @@ void descartarRestoLinea(void) {
 
 /* Devuelve 0 al cerrar la entrada, igual que la opcion de regresar. */
 int leerEntero(const char *mensaje, int minimo, int maximo) {
+    return (int)leerEnteroLargo(mensaje, minimo, maximo);
+}
+
+long long leerEnteroLargo(const char *mensaje, long long minimo, long long maximo) {
     char linea[80];
 
     for (;;) {
@@ -35,17 +39,17 @@ int leerEntero(const char *mensaje, int minimo, int maximo) {
         } else {
             char *fin;
             errno = 0;
-            long numero = strtol(linea, &fin, 10);
+            long long numero = strtoll(linea, &fin, 10);
             if (fin != linea && errno != ERANGE) {
                 while (isspace((unsigned char)*fin)) {
                     fin++;
                 }
                 if (*fin == '\0' && numero >= minimo && numero <= maximo) {
-                    return (int)numero;
+                    return numero;
                 }
             }
         }
-        printf("Ingrese un entero entre %d y %d.\n", minimo, maximo);
+        printf("Ingrese un entero entre %lld y %lld.\n", minimo, maximo);
     }
 }
 

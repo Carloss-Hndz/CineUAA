@@ -5,5 +5,7 @@ enum { NUM_PRODUCTOS = 12 };
 
 void mostrarDulceria(int cantidades[NUM_PRODUCTOS]);
 void mostrarCarritoDulceria(const int cantidades[NUM_PRODUCTOS]);
+long long calcularTotalDulceria(const int cantidades[NUM_PRODUCTOS]);
+void imprimirDetalleDulceria(const int cantidades[NUM_PRODUCTOS]);
 
 #endif

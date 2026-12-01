@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include <limits.h>
 #include <stdio.h>
 #include "consola.h"
@@ -53,8 +52,20 @@ void mostrarDulceria(int cantidades[NUM_PRODUCTOS]) {
 }
 
 void mostrarCarritoDulceria(const int cantidades[NUM_PRODUCTOS]) {
-    long long total = 0;
     puts("\n--- Carrito de dulceria / MXN ---");
+    imprimirDetalleDulceria(cantidades);
+}
+
+long long calcularTotalDulceria(const int cantidades[NUM_PRODUCTOS]) {
+    long long total = 0;
+    for (int i = 0; i < NUM_PRODUCTOS; i++) {
+        total += (long long)cantidades[i] * catalogo[i].precio;
+    }
+    return total;
+}
+
+void imprimirDetalleDulceria(const int cantidades[NUM_PRODUCTOS]) {
+    long long total = 0;
     for (int i = 0; i < NUM_PRODUCTOS; i++) {
         if (cantidades[i] > 0) {
             long long importe = (long long)cantidades[i] * catalogo[i].precio;

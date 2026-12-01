@@ -2,6 +2,7 @@
 #include <time.h>
 #include "consola.h"
 #include "dulceria.h"
+#include "cobro.h"
 
 int menu(void) {
     time_t ahora = time(NULL);
@@ -11,8 +12,9 @@ int menu(void) {
 
     printf("\n--- CINE UAA | \033[1;33m%s\033[0m ---\n", texto);
     puts("1. Salas     2. Peliculas");
-    puts("3. Dulceria  4. Carrito     0. Salir");
-    return leerEntero("Seleccione una opcion: ", 0, 4);
+    puts("3. Dulceria  4. Carrito");
+    puts("5. Cobrar    0. Salir");
+    return leerEntero("Seleccione una opcion: ", 0, 5);
 }
 
 void imprimirAsientos(int sala[8][10]) {
@@ -33,9 +35,9 @@ void imprimirAsientos(int sala[8][10]) {
 
 void mostrarSalas(int sala1[8][10], int sala2[8][10], int sala3[8][10]) {
     printf("\n--- Salas Disponibles ---\n");
-    printf("1. Sala 1 - Peli 1: 80\n");
-    printf("2. Sala 2 - Peli 2: 80\n");
-    printf("3. Sala 3 - Peli 3: 80\n");
+    printf("1. Sala 1 - Avengers: Doomsday: $%d MXN\n", PRECIO_BOLETO);
+    printf("2. Sala 2 - Venom III: $%d MXN\n", PRECIO_BOLETO);
+    printf("3. Sala 3 - Spider-Man: No Way Home: $%d MXN\n", PRECIO_BOLETO);
     printf("-------------------------\n");
     printf("Seleccione una sala (1-3) o 0 para regresar: ");
     int sala;
@@ -126,9 +128,9 @@ void mostrarSalas(int sala1[8][10], int sala2[8][10], int sala3[8][10]) {
 
 static void mostrarPeliculas(void) {
     puts("Peliculas disponibles:");
-    puts("1. Sala 1: El Padrino");
-    puts("2. Sala 2: El tio");
-    puts("3. Sala 3: El Abuelo");
+    puts("1. Sala 1: Avengers: Doomsday");
+    puts("2. Sala 2: Venom III");
+    puts("3. Sala 3: Spider-Man: No Way Home");
 }
 
 int main(void) {
@@ -151,8 +153,13 @@ int main(void) {
                 mostrarDulceria(cantidades);
                 break;
             case 4:
+                mostrarBoletosPendientes(sala1, sala2, sala3);
+                pausar();
                 mostrarCarritoDulceria(cantidades);
                 pausar();
+                break;
+            case 5:
+                cobrarCompra(sala1, sala2, sala3, cantidades);
                 break;
             case 0:
                 puts("Saliendo del programa...");
