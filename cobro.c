@@ -4,12 +4,12 @@
 #include "cobro.h"
 #include "consola.h"
 
-static int contarBoletos(int (*salas[3])[10]) {
+static int contarBoletos(const Funcion funciones[NUM_FUNCIONES]) {
     int boletos = 0;
-    for (int sala = 0; sala < 3; sala++) {
-        for (int fila = 0; fila < 8; fila++) {
-            for (int columna = 0; columna < 10; columna++) {
-                if (salas[sala][fila][columna] == 1) {
+    for (int funcion = 0; funcion < NUM_FUNCIONES; funcion++) {
+        for (int fila = 0; fila < FILAS; fila++) {
+            for (int columna = 0; columna < COLUMNAS; columna++) {
+                if (funciones[funcion].asientos[fila][columna] == RESERVADO) {
                     boletos++;
                 }
             }
@@ -18,18 +18,19 @@ static int contarBoletos(int (*salas[3])[10]) {
     return boletos;
 }
 
-static void imprimirAsientosPendientes(int (*salas[3])[10]) {
+static void imprimirAsientosPendientes(const Funcion funciones[NUM_FUNCIONES]) {
     int renglones = 0;
-    for (int sala = 0; sala < 3; sala++) {
-        for (int fila = 0; fila < 8; fila++) {
-            for (int columna = 0; columna < 10; columna++) {
-                if (salas[sala][fila][columna] == 1) {
-                    if (renglones == 8) {
+    for (int funcion = 0; funcion < NUM_FUNCIONES; funcion++) {
+        for (int fila = 0; fila < FILAS; fila++) {
+            for (int columna = 0; columna < COLUMNAS; columna++) {
+                if (funciones[funcion].asientos[fila][columna] == RESERVADO) {
+                    if (renglones == 4) {
                         pausar();
                         renglones = 0;
                     }
+                    printf("%s | %s\n", funciones[funcion].pelicula, funciones[funcion].horario);
                     printf("Sala %d | Fila %d | Asiento %d | $%d MXN\n",
-                           sala + 1, fila + 1, columna + 1, PRECIO_BOLETO);
+                           funciones[funcion].sala, fila + 1, columna + 1, PRECIO_BOLETO);
                     renglones++;
                 }
             }
@@ -37,18 +38,18 @@ static void imprimirAsientosPendientes(int (*salas[3])[10]) {
     }
 }
 
-void mostrarBoletosPendientes(int sala1[8][10], int sala2[8][10], int sala3[8][10]) {
-    int (*salas[3])[10] = {sala1, sala2, sala3};
-    int boletos = contarBoletos(salas);
+void mostrarBoletosPendientes(const Funcion funciones[NUM_FUNCIONES]) {
+
+    int boletos = contarBoletos(funciones);
     puts("\n--- Boletos pendientes de pago ---");
-    imprimirAsientosPendientes(salas);
+    imprimirAsientosPendientes(funciones);
     printf("Boletos: %d | Subtotal: $%d MXN\n", boletos, boletos * PRECIO_BOLETO);
 }
 
-void cobrarCompra(int sala1[8][10], int sala2[8][10], int sala3[8][10],
-                  int cantidades[NUM_PRODUCTOS]) {
-    int (*salas[3])[10] = {sala1, sala2, sala3};
-    int boletos = contarBoletos(salas);
+void cobrarCompra(Funcion funciones[NUM_FUNCIONES],
+                  int cantidades[NUM_PRODUCTOS], Caja *caja) {
+
+    int boletos = contarBoletos(funciones);
     long long subtotalBoletos = (long long)boletos * PRECIO_BOLETO;
     long long subtotalDulceria = calcularTotalDulceria(cantidades);
     long long total = subtotalBoletos + subtotalDulceria;
@@ -77,6 +78,17 @@ void cobrarCompra(int sala1[8][10], int sala2[8][10], int sala3[8][10],
                total - recibido);
     }
 
+    long long productos = 0;
+    for (int i = 0; i < NUM_PRODUCTOS; i++) {
+        productos += cantidades[i];
+    }
+    if (!registrarVenta(caja, boletos, productos, subtotalBoletos, subtotalDulceria)) {
+        puts("La caja alcanzo su limite. Cierre el corte y vuelva a cobrar.");
+        puts("Pago sin registrar. Devuelva el efectivo recibido.");
+        pausar();
+        return;
+    }
+
     time_t ahora = time(NULL);
     struct tm *fechaLocal = localtime(&ahora);
     char fecha[32] = "Fecha no disponible";
@@ -90,7 +102,7 @@ void cobrarCompra(int sala1[8][10], int sala2[8][10], int sala3[8][10],
     if (boletos > 0) {
         puts("\n========== CINE UAA / TICKET DE BOLETOS ==========");
         printf("%s | PAGADO\n", fecha);
-        imprimirAsientosPendientes(salas);
+        imprimirAsientosPendientes(funciones);
         printf("Total de boletos: $%lld MXN\n", subtotalBoletos);
         pausar();
     }
@@ -101,11 +113,11 @@ void cobrarCompra(int sala1[8][10], int sala2[8][10], int sala3[8][10],
         pausar();
     }
 
-    for (int sala = 0; sala < 3; sala++) {
-        for (int fila = 0; fila < 8; fila++) {
-            for (int columna = 0; columna < 10; columna++) {
-                if (salas[sala][fila][columna] == 1) {
-                    salas[sala][fila][columna] = 2;
+    for (int funcion = 0; funcion < NUM_FUNCIONES; funcion++) {
+        for (int fila = 0; fila < FILAS; fila++) {
+            for (int columna = 0; columna < COLUMNAS; columna++) {
+                if (funciones[funcion].asientos[fila][columna] == RESERVADO) {
+                    funciones[funcion].asientos[fila][columna] = VENDIDO;
                 }
             }
         }

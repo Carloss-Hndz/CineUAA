@@ -56,6 +56,38 @@ void mostrarCarritoDulceria(const int cantidades[NUM_PRODUCTOS]) {
     imprimirDetalleDulceria(cantidades);
 }
 
+void editarProductos(int cantidades[NUM_PRODUCTOS]) {
+    if (calcularTotalDulceria(cantidades) == 0) {
+        puts("El carrito de dulceria esta vacio.");
+        pausar();
+        return;
+    }
+    puts("\n--- Modificar productos del carrito ---");
+    for (int i = 0; i < NUM_PRODUCTOS; i++) {
+        if (cantidades[i] > 0) {
+            printf("%d. %s | Cantidad: %d\n", i + 1, catalogo[i].nombre, cantidades[i]);
+        }
+    }
+    int opcion = leerEntero("Producto (0 para volver): ", 0, NUM_PRODUCTOS);
+    if (opcion == 0) {
+        return;
+    }
+    int indice = opcion - 1;
+    if (cantidades[indice] == 0) {
+        puts("Ese producto no esta en el carrito.");
+        pausar();
+        return;
+    }
+    int cantidad = leerEntero("Nueva cantidad (0 elimina, -1 cancela): ", -1, INT_MAX);
+    if (cantidad == -1 || feof(stdin)) {
+        return;
+    }
+    cantidades[indice] = cantidad;
+    printf("%s | Nueva cantidad: %d | Total dulceria: $%lld MXN\n",
+           catalogo[indice].nombre, cantidad, calcularTotalDulceria(cantidades));
+    pausar();
+}
+
 long long calcularTotalDulceria(const int cantidades[NUM_PRODUCTOS]) {
     long long total = 0;
     for (int i = 0; i < NUM_PRODUCTOS; i++) {

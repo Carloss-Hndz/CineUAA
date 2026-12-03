@@ -20,7 +20,6 @@ void descartarRestoLinea(void) {
     } while (c != '\n' && c != EOF);
 }
 
-/* Devuelve 0 al cerrar la entrada, igual que la opcion de regresar. */
 int leerEntero(const char *mensaje, int minimo, int maximo) {
     return (int)leerEnteroLargo(mensaje, minimo, maximo);
 }
